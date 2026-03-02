@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LHshop</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  color:white;
+  overflow-x:hidden;
+  background:#000;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:repeating-linear-gradient(
+    60deg,
+    rgba(255,0,0,0.08) 0px,
+    rgba(255,0,0,0.08) 2px,
+    transparent 2px,
+    transparent 60px
+  );
+  animation:moverLinhas 10s linear infinite;
+  z-index:-1;
+}
+
+@keyframes moverLinhas{
+  0%{transform:translate(-50px,-50px);}
+  100%{transform:translate(50px,50px);}
+}
+
+header{
+  padding:30px;
+  text-align:center;
+  font-size:40px;
+  font-weight:bold;
+  letter-spacing:4px;
+  background:linear-gradient(90deg,#ff0000,#001d3d,#ff0000);
+  background-size:200% 200%;
+  animation:brilhoHeader 4s linear infinite;
+  text-shadow:0 0 15px red, 0 0 25px blue;
+}
+
+.produtos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.card{
+  background:rgba(10,10,10,0.9);
+  border-radius:12px;
+  padding:15px;
+  transition:0.3s;
+  box-shadow:0 0 10px rgba(0,0,255,0.4);
+}
+
+.card:hover{
+  transform:translateY(-8px) scale(1.03);
+  box-shadow:0 0 25px rgba(255,0,0,0.9);
+}
+
+.card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.card strong{
+  color:#00bfff;
+  font-size:16px;
+}
+
+button{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  background:linear-gradient(90deg,#ff0000,#001d3d);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+#botaoCarrinho{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#ff0000;
+  width:65px;
+  height:65px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  cursor:pointer;
+  box-shadow:0 0 25px red;
+  z-index:1000;
+}
+
+#contador{
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  background:blue;
+  color:white;
+  font-size:14px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#painelCarrinho{
+  position:fixed;
+  right:-350px;
+  top:0;
+  height:100%;
+  width:300px;
+  background:#0a0a0a;
+  padding:20px;
+  transition:0.4s;
+  overflow-y:auto;
+  box-shadow:-5px 0 20px black;
+}
+
+#painelCarrinho.ativo{
+  right:0;
+}
+
+.total{
+  margin-top:20px;
+  font-weight:bold;
+  font-size:18px;
+}
+
+#pagamento{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:#000000ee;
+  z-index:9999;
+  padding:20px;
+  overflow:auto;
+}
+
+.pix-box{
+  background:#111;
+  padding:10px;
+  word-break:break-all;
+  font-size:12px;
+  border-radius:8px;
+  margin-top:10px;
+}
+
+.copy-msg{
+  display:none;
+  background:#00cc66;
+  padding:8px;
+  margin-top:8px;
+  border-radius:8px;
+}
+
+.qr-container{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  margin-top:10px;
+}
+
+.aviso-vermelho{
+  background:#8B0000;
+  width:220px;
+  height:200px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  text-align:center;
+  font-size:14px;
+  font-weight:bold;
+  line-height:1.4;
+}
+</style>
+</head>
+<body>
+
+<header>LHshop</header>
+
+<div class="produtos" id="listaProdutos"></div>
+
+<div id="botaoCarrinho" onclick="toggleCarrinho()">
+🛒
+<div id="contador">0</div>
+</div>
+
+<div id="painelCarrinho">
+  <h2>Carrinho</h2>
+  <div id="itensCarrinho"></div>
+  <div class="total" id="total">Total: R$ 0,00</div>
+  <button onclick="finalizarCompra()">Finalizar</button>
+</div>
+
+<div id="pagamento">
+  <h2>Pagamento via Pix</h2>
+  <p><strong>Tipo:</strong> Chave Aleatória</p>
+  <div id="resumoPix"></div>
+
+  <div class="pix-box" id="pixCode">
+00020126580014BR.GOV.BCB.PIX01368dbfe7f2-4cc7-4076-8012-1796e415e08b5204000053039865802BR5925LEANDRO HENRIQUE SOUZA DE6010Vespasiano61083320333862070503***63049681
+  </div>
+
+  <button onclick="copiarPix()">Copiar chave</button>
+  <div class="copy-msg" id="copyMsg">Chave copiada com sucesso!</div>
+
+  <h3>Ou pague pelo QR Code:</h3>
+
+  <div class="qr-container">
+    <img src="https://i.ibb.co/zTVswS05/IMG-8817.jpg" style="width:200px;">
+
+    <div class="aviso-vermelho">
+      ⚠️ ATENÇÃO! Se você não clicar no botão "Já paguei – Enviar comprovante", a venda não será concluída e você não receberá o produto.
+    </div>
+  </div>
+
+  <button onclick="enviarComprovante()">Já paguei – Enviar comprovante</button>
+  <button onclick="fecharPagamento()">Cancelar</button>
+</div>
+
+<script>
+const whatsappNumero="5531989154464";
+const produtos=[
+{ id:1,nome:"SCRIPT AUTO FARM PEÇAS ILHA BELA RP (PERMANENTE)",preco:15.00,descricao:"Script válido para Ilha Bela RP. Farm automático de peças. Pode resultar em ban se denunciado.",imagem:"https://i.ibb.co/3mCdpS9w/IMG-8819.png"},
+{ id:2,nome:"Conta SILENT HILL f - Digital Deluxe",preco:7.50,descricao:"Conta Steam para PC. Modo offline.",imagem:"https://i.ibb.co/wZwptPjq/IMG-8834.png"},
+{ id:3,nome:"NBA 2K25",preco:7.50,descricao:"Conta Steam para PC. Modo offline.",imagem:"https://i.ibb.co/jvpFcBmB/IMG-8836.png"},
+{ id:4,nome:"PES 2020",preco:7.50,descricao:"Conta Steam para PC. Modo offline.",imagem:"https://i.ibb.co/j9J96H5w/IMG-8837.png"},
+{ id:5,nome:"Conta Grand Theft Auto San Andreas",preco:7.50,descricao:"Conta Steam para PC. Modo offline.",imagem:"https://i.ibb.co/FbQnZvGc/IMG-8838.png"}
+];
+let carrinho=[];
+function carregarProdutos(){
+const lista=document.getElementById("listaProdutos");
+lista.innerHTML="";
+produtos.forEach(prod=>{
+lista.innerHTML+=`
+<div class="card">
+<img src="${prod.imagem}">
+<h3>${prod.nome}</h3>
+<p>${prod.descricao}</p>
+<strong>R$ ${prod.preco.toFixed(2)}</strong>
+<button onclick="adicionarCarrinho(${prod.id})">Adicionar</button>
+</div>`;});
+}
+function adicionarCarrinho(id){
+const produto=produtos.find(p=>p.id===id);
+carrinho.push(produto);
+atualizarCarrinho();
+}
+function atualizarCarrinho(){
+const div=document.getElementById("itensCarrinho");
+div.innerHTML="";
+let total=0;
+carrinho.forEach(item=>{
+total+=item.preco;
+div.innerHTML+=`<p>${item.nome} - R$ ${item.preco.toFixed(2)}</p>`;});
+document.getElementById("total").innerText="Total: R$ "+total.toFixed(2);
+document.getElementById("contador").innerText=carrinho.length;
+}
+function toggleCarrinho(){
+document.getElementById("painelCarrinho").classList.toggle("ativo");
+}
+function finalizarCompra(){
+if(carrinho.length===0){alert("Carrinho vazio!");return;}
+let total=carrinho.reduce((s,i)=>s+i.preco,0);
+let resumo="";
+carrinho.forEach(item=>{
+resumo+=`<p>${item.nome} - R$ ${item.preco.toFixed(2)}</p>`;});
+resumo+=`<strong>Total: R$ ${total.toFixed(2)}</strong>`;
+document.getElementById("resumoPix").innerHTML=resumo;
+document.getElementById("pagamento").style.display="block";
+}
+function fecharPagamento(){
+document.getElementById("pagamento").style.display="none";
+}
+function copiarPix(){
+navigator.clipboard.writeText(document.getElementById("pixCode").innerText);
+document.getElementById("copyMsg").style.display="block";
+}
+function enviarComprovante(){
+let codigo=Math.floor(Math.random()*100000);
+let total=carrinho.reduce((s,i)=>s+i.preco,0);
+let mensagem="🛒 *LH SHOP - NOVO PEDIDO* %0A%0A";
+mensagem+="📦 Pedido #"+codigo+"%0A";
+mensagem+="━━━━━━━━━━━━━━━━━━%0A";
+carrinho.forEach((item,index)=>{
+mensagem+="🔹 "+item.nome+" - R$ "+item.preco.toFixed(2)+"%0A";});
+mensagem+="━━━━━━━━━━━━━━━━━━%0A";
+mensagem+="💵 TOTAL: R$ "+total.toFixed(2)+"%0A";
+mensagem+="💳 Pagamento: Pix%0A%0A";
+mensagem+="📎 Enviarei o comprovante abaixo.";
+window.open(`https://wa.me/${whatsappNumero}?text=${mensagem}`,"_blank");
+}
+carregarProdutos();
+</script>
+
+</body>
+</html>
